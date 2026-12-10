@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./theme.css";
 import "./living-space.css";
+import "./kkeep-glass.css";
+import {GlassPreferencesBridge} from "@/components/kkeep-glass";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#060608" };
 
@@ -25,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head><script src="/living-space-boot.js?v=1"/><script src="/page-recovery.js?v=1" /><script src="/analytics/collect.js?v=1" defer /></head>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased"><GlassPreferencesBridge/>{children}</body>
     </html>
   );
 }

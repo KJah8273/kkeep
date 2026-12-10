@@ -1,15 +1,12 @@
 'use client';
-import {Search,Gamepad2} from 'lucide-react';
+import {Search} from 'lucide-react';
 import {useEffect,useState,type FormEvent,type MouseEvent} from 'react';
 import Link from 'next/link';
-import {apps,clashRoyaleUrl,type App} from '@/lib/apps';
+import {clashRoyaleUrl,type App} from '@/lib/apps';
 import {linkedGames} from '@/lib/games/linked-games';
 import {prepareProxy} from '@/lib/proxy-client';
-import {Button} from '@/components/ui/button';
-import {Dialog,DialogTrigger,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
-import HomeIdentity from '@/components/home-identity';
-import HomeOrbit,{type HomeOrbitProps} from '@/components/home-orbit';
-import '@/app/legacy-home-orbit.css';
+import type {HomeOrbitProps} from '@/components/home-orbit';
+import {GlassNav,GlassBackground,GlassSettings,type GlassView} from '@/components/kkeep-glass';
 
 function enterGameFullscreen(event:MouseEvent<HTMLAnchorElement>){
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
@@ -23,74 +20,39 @@ function enterGameFullscreen(event:MouseEvent<HTMLAnchorElement>){
   }catch{/* The game still fills the window when native fullscreen is unavailable. */}
 }
 
+
 type KkeepHomeProps=HomeOrbitProps&{
-  onFocusChange?:(value:boolean)=>void;
-  onBusyChange?:(value:boolean)=>void;
-  onSearch:(value:string)=>void;
-  onApp:(app:App)=>void;
+ onFocusChange?:(value:boolean)=>void;onBusyChange?:(value:boolean)=>void;onSearch:(value:string)=>void;onApp:(app:App)=>void;
 };
-
-export default function KkeepHome({onSearch,onApp,onFocusChange,onBusyChange,motion='auto',paused=false}:KkeepHomeProps){
-  const [query,setQuery]=useState('');
-  useEffect(()=>()=>{onFocusChange?.(false);onBusyChange?.(false);},[onFocusChange,onBusyChange]);
-  function submit(event:FormEvent){event.preventDefault();if(query.trim())onSearch(query);}
-  return <section className="home-content legacy-home-orbit" aria-label="Kkeep home">
-    <HomeOrbit motion={motion} paused={paused}/>
-    <div className="home-inner">
-      <HomeIdentity motion={motion} paused={paused}/>
-      <form className="home-search" onSubmit={submit} role="search">
-        <Search size={24} aria-hidden="true"/>
-        <input aria-label="Search or enter URL" placeholder="Search or enter URL…" value={query} onFocus={()=>{prepareProxy();onFocusChange?.(true);}} onBlur={()=>onFocusChange?.(false)} onChange={event=>setQuery(event.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false}/>
-        {query.trim()&&<Button type="submit" variant="ghost" className="search-submit">Go</Button>}
-      </form>
-      <nav className="home-shortcuts" aria-label="Apps">
-        {apps.filter(app=>app.cloud!=='clash').map(app=><a className="shortcut" key={app.name} href={app.external?app.url:app.path} aria-label={'Open '+app.name+(app.external?'':' through Kkeep')}
-          onPointerEnter={app.engine||app.external?undefined:prepareProxy} onPointerDown={app.engine||app.external?undefined:prepareProxy} onFocus={app.engine||app.external?undefined:prepareProxy}
-          onClick={event=>{if(app.engine||app.external||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onApp(app);}}>
-          <img src={app.icon} width={48} height={48} alt=""/>
-          <span>{app.name}</span>
-        </a>)}
-        <Dialog onOpenChange={value=>onBusyChange?.(value)}>
-          <DialogTrigger asChild><button type="button" className="shortcut" aria-label="Open Games"><Gamepad2 size={39} aria-hidden="true"/><span>Games</span></button></DialogTrigger>
-          <DialogContent className="proxy-dialog games-dialog">
-            <DialogHeader><DialogTitle>Games</DialogTitle><DialogDescription className="sr-only">Choose a game to play.</DialogDescription></DialogHeader>
-            <div className="game-library">
-              {linkedGames.map(game=>
-                <Link key={game.slug} href={`/play/${game.slug}`} prefetch={false} onClick={enterGameFullscreen} aria-label={`Play ${game.name}`}>
-                  <img className={game.coverFit==='contain'?'player-game-cover':undefined} src={game.cover} width={160} height={100} alt="" loading="lazy"/><span>{game.name}</span>
-                </Link>
-              )}
-              <a href={clashRoyaleUrl}><img src="/icons/clash-royale.webp" width={160} height={100} alt="" loading="lazy"/><span>Clash Royale</span></a>
-              <a href="/games/how-to-fish/"><img src="/games/covers/how-to-fish.webp" width={160} height={100} alt="" loading="lazy"/><span>How to Fish</span></a>
-              <a href="/games/stick-war-legacy/"><img src="/games/covers/stick-war-legacy.webp" width={160} height={100} alt="" loading="lazy"/><span>Stick War: Legacy</span></a>
-              <a href="/games/subway-surfers/"><img src="/games/covers/subway-surfers.webp" width={160} height={100} alt="" loading="lazy"/><span>Subway Surfers</span></a>
-              <a href="/games/idle-mining-empire/"><img src="/games/covers/idle-mining-empire.webp" width={160} height={100} alt="" loading="lazy"/><span>Idle Mining Empire</span></a>
-              <a href="/games/solar-smash/"><img src="/games/covers/solar-smash.webp" width={160} height={100} alt="" loading="lazy"/><span>Solar Smash</span></a>
-              <a href="/games/kick-the-buddy/"><img src="/games/covers/kick-the-buddy.webp" width={160} height={100} alt="" loading="lazy"/><span>Kick the Buddy</span></a>
-              <a href="/games/geometry-dash/"><img src="/games/covers/geometry-dash.webp" width={160} height={100} alt="" loading="lazy"/><span>Geometry Dash</span></a>
-              <a href="/games/bad-piggies/"><img src="/games/covers/bad-piggies.webp" width={160} height={100} alt="" loading="lazy"/><span>Bad Piggies</span></a>
-              <a href="/games/trees-hate-you/"><img src="/games/covers/trees-hate-you.webp" width={160} height={100} alt="" loading="lazy"/><span>Trees Hate You</span></a>
-              <a href="/games/angry-birds/"><img src="/games/covers/angry-birds.webp" width={160} height={100} alt="" loading="lazy"/><span>Angry Birds</span></a>
-            </div>
-          </DialogContent>
-        </Dialog>
-        <Dialog onOpenChange={value=>onBusyChange?.(value)}>
-          <DialogTrigger asChild><button type="button" className="shortcut" aria-label="Open 4 players"><img src="/games/covers/234-player-games-official.png" width={48} height={48} alt=""/><span>4 players</span></button></DialogTrigger>
-          <DialogContent className="proxy-dialog games-dialog">
-            <DialogHeader><DialogTitle>4 players</DialogTitle><DialogDescription className="sr-only">Choose a game to play together.</DialogDescription></DialogHeader>
-            <div className="game-library">
-              <a href="https://player1234.testerqrr1.chatgpt.site/"><img className="player-game-cover" src="/games/covers/234-player-games-official.png" width={160} height={100} alt="" loading="lazy"/><span>2 3 4 Player Games</span></a>
-              <a href="/games/stickman-duel/"><img src="/games/covers/stickman-duel.webp" width={160} height={100} alt="" loading="lazy"/><span>Stickman Duel</span></a>
-            </div>
-          </DialogContent>
-        </Dialog>
-        <Link href="/hgola-altara" prefetch={false} className="shortcut" onClick={enterGameFullscreen} aria-label="افتح هجولة الطارة">
-          <img className="hgola-cover" src="/games/covers/hgola-altara.webp" width={72} height={54} alt=""/>
-          <span lang="ar" dir="rtl">هجولة الطارة</span>
-        </Link>
-        <Link href="/stick-fight" prefetch={false} className="shortcut" onClick={enterGameFullscreen} aria-label="Open Stick Fight"><img className="hgola-cover" src="/games/covers/stick-fight.png" width={72} height={54} alt=""/><span>Stick Fight</span></Link>
-      </nav>
-
-    </div>
-  </section>;
+const games=[
+ ...linkedGames.map(game=>({name:game.name,href:'/play/'+game.slug,cover:game.cover,contain:game.coverFit==='contain',full:true})),
+ {name:'Clash Royale',href:clashRoyaleUrl,cover:'/icons/clash-royale.webp',contain:false,full:false},
+ {name:"How to Fish",href:"/games/how-to-fish/",cover:"/games/covers/how-to-fish.webp",contain:false,full:false},
+ {name:"Stick War: Legacy",href:"/games/stick-war-legacy/",cover:"/games/covers/stick-war-legacy.webp",contain:false,full:false},
+ {name:"Subway Surfers",href:"/games/subway-surfers/",cover:"/games/covers/subway-surfers.webp",contain:false,full:false},
+ {name:"Idle Mining Empire",href:"/games/idle-mining-empire/",cover:"/games/covers/idle-mining-empire.webp",contain:false,full:false},
+ {name:"Solar Smash",href:"/games/solar-smash/",cover:"/games/covers/solar-smash.webp",contain:false,full:false},
+ {name:"Kick the Buddy",href:"/games/kick-the-buddy/",cover:"/games/covers/kick-the-buddy.webp",contain:false,full:false},
+ {name:"Geometry Dash",href:"/games/geometry-dash/",cover:"/games/covers/geometry-dash.webp",contain:false,full:false},
+ {name:"Bad Piggies",href:"/games/bad-piggies/",cover:"/games/covers/bad-piggies.webp",contain:false,full:false},
+ {name:"Trees Hate You",href:"/games/trees-hate-you/",cover:"/games/covers/trees-hate-you.webp",contain:false,full:false},
+ {name:"Angry Birds",href:"/games/angry-birds/",cover:"/games/covers/angry-birds.webp",contain:false,full:false},
+ {name:"2 3 4 Player Games",href:"https://player1234.testerqrr1.chatgpt.site/",cover:"/games/covers/234-player-games-official.png",contain:true,full:false},
+ {name:"Stickman Duel",href:"/games/stickman-duel/",cover:"/games/covers/stickman-duel.webp",contain:false,full:false},
+ {name:'هجولة الطارة',href:'/hgola-altara',cover:'/games/covers/hgola-altara.webp',contain:false,full:true},
+ {name:'Stick Fight',href:'/stick-fight',cover:'/games/covers/stick-fight.png',contain:false,full:true}
+];
+function currentView():GlassView{const hash=window.location.hash;return hash==='#games'?'games':hash==='#settings'?'settings':'home';}
+export default function KkeepHome({onSearch,onFocusChange,onBusyChange,paused=false}:KkeepHomeProps){
+ const [view,setView]=useState<GlassView>('home'),[query,setQuery]=useState('');
+ useEffect(()=>{const sync=()=>setView(currentView());sync();window.addEventListener('hashchange',sync);window.addEventListener('popstate',sync);return()=>{window.removeEventListener('hashchange',sync);window.removeEventListener('popstate',sync);};},[]);
+ useEffect(()=>()=>{onFocusChange?.(false);onBusyChange?.(false);},[onFocusChange,onBusyChange]);
+ function select(next:GlassView){if(next==='chat')return;if(next!==view)window.history.pushState(null,'','#'+next);setView(next);}
+ function submit(event:FormEvent){event.preventDefault();if(query.trim())onSearch(query.trim());}
+ return <section className="kk-glass-home" aria-label="Kkeep home"><GlassBackground paused={paused}/><GlassNav view={view} local onSelect={select}/>
+ <div className="kk-glass-hero" key={view}>
+ {view==='home'&&<div className="kk-glass-center"><h1 className="kk-glass-title">Kkeep</h1><form className="kk-glass-search kk-glow" role="search" onSubmit={submit}><Search size={22} aria-hidden="true"/><input type="text" aria-label="Search or enter URL" placeholder="Search or enter URL…" value={query} onFocus={()=>{prepareProxy();onFocusChange?.(true);}} onBlur={()=>onFocusChange?.(false)} onChange={event=>setQuery(event.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false}/><button type="submit" disabled={!query.trim()}>Go</button></form></div>}
+ {view==='games'&&<section className="kk-glass-panel kk-glass-games kk-glow" aria-label="Games"><h1 className="kk-glass-heading">Games</h1><div className="kk-glass-grid">{games.map(game=>{const body=<><img src={game.cover} className={game.contain?'contain':''} alt="" width={160} height={100} loading="lazy"/><span dir="auto">{game.name}</span></>;return game.full?<Link className="kk-game-card kk-glow" key={game.href} href={game.href} prefetch={false} onClick={enterGameFullscreen} aria-label={'Play '+game.name}>{body}</Link>:<a className="kk-game-card kk-glow" key={game.href} href={game.href} aria-label={'Play '+game.name}>{body}</a>;})}</div></section>}
+ {view==='settings'&&<GlassSettings/>}
+ </div></section>;
 }
