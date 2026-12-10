@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {usePathname} from 'next/navigation';
 import {Home,Gamepad2,MessageCircle,Settings} from 'lucide-react';
 import {mountGlassBackground,GLASS_TINTS} from '@/lib/glass-background.js';
 
@@ -34,7 +35,7 @@ export function useGlassPrefs(){
 }
 const iconFor=(fav:Preferences['fav'])=>fav==='kkeep'?'/kkeep-icon.png':'/glass-design/favicon-'+fav+'.png';
 export function GlassPreferencesBridge(){
- const {prefs}=useGlassPrefs();
+ const {prefs}=useGlassPrefs();const pathname=usePathname();
  useEffect(()=>{
   document.documentElement.dataset.kkGlassTheme=prefs.theme;
   if(!prefs.customTab)return;
@@ -43,7 +44,7 @@ export function GlassPreferencesBridge(){
   if(!link){link=document.createElement('link');link.rel='icon';document.head.append(link);}
   // Keep all declared browser icons consistent with the selected tab icon.
   document.querySelectorAll<HTMLLinkElement>('link[rel="icon"],link[rel="shortcut icon"]').forEach(icon=>{icon.href=iconFor(prefs.fav);icon.removeAttribute('sizes');icon.type='image/png';});
- },[prefs]);
+ },[prefs,pathname]);
  return null;
 }
 const tabs=[['home','Home',Home],['games','Games',Gamepad2],['chat','Chat',MessageCircle],['settings','Settings',Settings]] as const;

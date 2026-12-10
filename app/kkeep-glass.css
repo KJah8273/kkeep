@@ -114,3 +114,18 @@
 }
 @media(max-height:500px){.kk-glass-home .kk-glass-nav{top:10px}.kk-glass-hero{padding-top:76px;padding-bottom:16px}.kk-glass-title{font-size:64px}}
 @media(prefers-reduced-motion:reduce){.kk-glass-layer,.kk-glass-bar,.kk-glass-hero>*{animation:none}.kk-glow,.kk-glass-canvas{transition:none}}
+
+/* Chat conversation and composer: retain all controls and accessibility labels. */
+.kk-glass-chat .chat-compose,.kk-glass-chat .chat-signin-compose{background:linear-gradient(180deg,#ffffff14,rgba(18,14,34,.75));border:1px solid #ffffff36;border-radius:18px;box-shadow:inset 0 1px 0 #ffffff18}
+.kk-glass-chat .chat-compose:focus-within{border-color:rgba(var(--gb),.8);box-shadow:0 0 0 2px rgba(var(--ga),.18)}
+.kk-glass-chat .chat-send-button:not(:disabled){background:linear-gradient(180deg,rgba(var(--ga),.65),rgba(var(--gc),.9))!important;color:#fff!important;border:1px solid rgba(var(--gb),.5)!important}
+.kk-glass-chat .chat-message-content>p{color:#f0eaf8}
+.kk-glass-chat .chat-message-meta time,.kk-glass-chat .chat-date-divider,.kk-glass-chat .chat-compose-count,.kk-glass-chat .chat-thread-intro p,.kk-glass-chat .chat-welcome p{color:#c3bccd}
+.kk-glass-chat .chat-message-menu summary,.kk-glass-chat .chat-message-menu>div,.kk-glass-chat .chat-emoji-picker{background:#211b35;border-color:#ffffff32}
+.kk-glass-chat .chat-thread-intro h2,.kk-glass-chat .chat-welcome h2{font-family:'Pirata One',Georgia,serif;font-weight:400;letter-spacing:.02em;font-size:34px}
+.kk-glass-chat .chat-poll-card{background:rgba(32,24,54,.75);border-color:#ffffff2b}
+:root[data-kk-glass-theme="white"] .kk-glass-chat .chat-primary,:root[data-kk-glass-theme="white"] .kk-glass-chat .chat-send-button:not(:disabled){color:#111!important}
+@media(max-width:380px){.kk-glass-seg{padding:0 9px}.kk-glass-seg.is-on span{font-size:14px;margin-left:5px}.kk-glass-bar{gap:2px;padding:4px}.kk-glass-chat .chat-header-profile{width:34px}}
+
+.workspace:not(.home-mode) .workspace-header .kk-glass-nav{position:relative;inset:auto;padding:0;margin:auto}.workspace:not(.home-mode) .workspace-header .kk-glass-bar{animation:none}.workspace:not(.home-mode) .workspace-header .kk-glass-seg{height:38px}.workspace:not(.home-mode) .workspace-header .workspace-actions{margin-left:0}
+@media(max-width:640px){.workspace:not(.home-mode) .workspace-header{padding-inline:8px;gap:4px}.workspace:not(.home-mode) .workspace-title{display:none}.workspace:not(.home-mode) .workspace-actions{flex-wrap:nowrap}.workspace:not(.home-mode) .workspace-actions>button{width:36px;padding:6px}.workspace:not(.home-mode) .workspace-header .kk-glass-nav{margin:0 auto}}

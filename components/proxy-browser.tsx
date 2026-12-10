@@ -9,6 +9,7 @@ import {cloudProviderForUrl,cloudProviders,supportsTouchControls,type CloudProvi
 import {loadTouchControls,type TouchController} from '@/lib/touch/client';
 import {mountProxy,normalizeAddress,setLiteMode,setAdBlocking,type ProxyHandle} from '@/lib/proxy-client';
 import KkeepHome from '@/components/kkeep-home';
+import {GlassNav} from '@/components/kkeep-glass';
 import WallpaperGallery from '@/components/wallpaper-gallery';
 import ProfilePanel from '@/components/profile-panel';
 import AccountAvatar from '@/components/account-avatar';
@@ -220,10 +221,10 @@ export default function ProxyBrowser({startApp}:{startApp?:'TikTok'|'YouTube'|'S
 
   return <main className={['workspace',!current.url?'home-mode':'',!current.url&&photoWallpaper?'photo-mode':'',expanded&&current.url?'full-view':''].join(' ')}>
     <header className="workspace-header">
-      {current.url&&<button className="workspace-title" onClick={home} aria-label="Kkeep home">kkeep</button>}
+      {current.url&&<button className="workspace-title" onClick={home} aria-label="Kkeep home">Kkeep</button>}
+      {current.url&&<GlassNav view="home" local onSelect={view=>{window.location.hash='#'+view;home();}}/>}
       <nav className="workspace-actions" aria-label="Kkeep tools">
-        <Button variant="ghost" asChild><a className="workspace-chat" href="/chat"><MessageCircle size={20}/>Chat</a></Button>
-        <Button variant="ghost" onClick={()=>setStudio(true)}><Image size={20}/>Wallpaper</Button><Button variant="ghost" onClick={()=>setProfileOpen(true)}><AccountAvatar size={24}/>Profile</Button><FeedbackMenu/>
+        <Button variant="ghost" onClick={()=>setProfileOpen(true)} aria-label="Profile"><AccountAvatar size={24}/></Button><FeedbackMenu/>
       </nav>
     </header>
     <Tabs value={active} onValueChange={setActive} className="browser">
